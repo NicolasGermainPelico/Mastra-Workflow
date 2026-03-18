@@ -3,6 +3,7 @@ import { Memory } from '@mastra/memory';
 import { stackpickerTool } from '../tools/stackpicker';
 import { LibSQLStore } from '@mastra/libsql';
 import { testMcpClient } from '../mcp/test-mcp-client';
+import { createAnswerRelevancyScorer } from '@mastra/evals/scorers/prebuilt';
 
 export const stackpickerAgent = new Agent({
   id: 'stackpicker-agent',
@@ -20,6 +21,12 @@ A technological stack is satisfying when the user is satisfied with it and answe
   tools: {
     stackpickerTool,
     ...await testMcpClient.listTools()
+  },
+  scorers: {
+    relevancy: {
+      scorer: createAnswerRelevancyScorer({ model: 'openrouter/mistralai/codestral-2508' }),
+      sampling: { type: 'ratio', rate: 0.5 },
+    }
   },
   memory: new Memory({
     storage: new LibSQLStore({
